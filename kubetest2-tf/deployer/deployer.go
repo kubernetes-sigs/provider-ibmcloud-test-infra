@@ -132,8 +132,8 @@ func (d *deployer) initialize() error {
 		d.provider = powervs.PowerVSProvider
 	}
 
-	// Only Up() writes the provider credentials (via DumpConfig), so resolve
-	// them only when bringing the cluster up. Build and Down don't need them.
+	// Resolve credentials during Up(). Down() will re-initialize and dump
+	// credentials to pick up any refreshed API keys before destroying.
 	if d.commonOptions.ShouldUp() {
 		if err := d.provider.Initialize(); err != nil {
 			return fmt.Errorf("failed to initialize %s provider: %w", d.TargetProvider, err)
@@ -412,6 +412,15 @@ func (d *deployer) Down() error {
 	if err := d.init(); err != nil {
 		return fmt.Errorf("down failed to init: %s", err)
 	}
+
+	if err := d.provider.Initialize(); err != nil {
+		return fmt.Errorf("failed to initialize %s provider: %w", d.TargetProvider, err)
+	}
+
+	if err := d.provider.DumpConfig(d.tmpDir); err != nil {
+		return fmt.Errorf("failed to dumpconfig to: %s and err: %+v", d.tmpDir, err)
+	}
+
 	err := terraform.Destroy(d.tmpDir, d.TargetProvider)
 	if err != nil {
 		if common.CommonProvider.IgnoreDestroy {
