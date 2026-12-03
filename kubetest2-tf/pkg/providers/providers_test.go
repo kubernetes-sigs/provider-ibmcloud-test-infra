@@ -19,19 +19,12 @@ func writeSecretFile(t *testing.T, content string) string {
 func TestResolveSecretFromFile(t *testing.T) {
 	tests := []struct {
 		name    string
-		inline  string
 		file    func(t *testing.T) string
 		want    string
 		wantErr string
 	}{
 		{
-			name:   "no file returns inline unchanged",
-			inline: "inline-secret",
-			file:   func(*testing.T) string { return "" },
-			want:   "inline-secret",
-		},
-		{
-			name: "no file and no inline returns empty",
+			name: "no file returns empty",
 			file: func(*testing.T) string { return "" },
 			want: "",
 		},
@@ -39,12 +32,6 @@ func TestResolveSecretFromFile(t *testing.T) {
 			name: "file content is trimmed",
 			file: func(t *testing.T) string { return writeSecretFile(t, "  file-secret\n") },
 			want: "file-secret",
-		},
-		{
-			name:    "inline and file are mutually exclusive",
-			inline:  "inline-secret",
-			file:    func(t *testing.T) string { return writeSecretFile(t, "file-secret") },
-			wantErr: "mutually exclusive",
 		},
 		{
 			name:    "missing file",
@@ -59,7 +46,7 @@ func TestResolveSecretFromFile(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := ResolveSecretFromFile(tt.inline, tt.file(t), "api-key", "api-key-file")
+			got, err := ResolveSecretFromFile(tt.file(t), "api-key-file")
 			if tt.wantErr != "" {
 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
 					t.Fatalf("error = %v, want containing %q", err, tt.wantErr)
@@ -77,19 +64,18 @@ func TestResolveSecretFromFile(t *testing.T) {
 }
 
 func TestResolveSecretFromFile_ErrorsDoNotIncludeValues(t *testing.T) {
-	const inline, fileSecret = "inline-secret-value", "file-secret-value"
-	cases := map[string]struct{ inline, file string }{
-		"conflict": {inline, writeSecretFile(t, fileSecret)},
-		"missing":  {"", filepath.Join(t.TempDir(), "absent")},
-		"empty":    {"", writeSecretFile(t, "\n")},
+	const fileSecret = "file-secret-value"
+	cases := map[string]string{
+		"missing": filepath.Join(t.TempDir(), "absent"),
+		"empty":   writeSecretFile(t, "\n"),
 	}
-	for name, c := range cases {
+	for name, file := range cases {
 		t.Run(name, func(t *testing.T) {
-			_, err := ResolveSecretFromFile(c.inline, c.file, "api-key", "api-key-file")
+			_, err := ResolveSecretFromFile(file, "api-key-file")
 			if err == nil {
 				t.Fatal("expected error")
 			}
-			if strings.Contains(err.Error(), inline) || strings.Contains(err.Error(), fileSecret) {
+			if strings.Contains(err.Error(), fileSecret) {
 				t.Errorf("error included a credential value: %v", err)
 			}
 		})

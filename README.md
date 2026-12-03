@@ -29,7 +29,7 @@ kubetest2 tf --powervs-dns k8s-tests --powervs-image-name CentOS-Stream-10 \
 --test=<kubetest2 tester> -- <tester args>
 ```
 
-The IBM Cloud API key can alternatively be read from a file (for example a mounted Kubernetes secret) using `--powervs-api-key-file`, or `--vpc-api-key-file` for the VPC provider. Each file flag is mutually exclusive with its inline counterpart (`--powervs-api-key` / `--vpc-api-key`).
+The IBM Cloud API key is read from a file (for example a mounted Kubernetes secret) using `--powervs-api-key-file`, or `--vpc-api-key-file` for the VPC provider.
 
 Additionally, this repository contains playbooks that help setup the build-cluster used by [prow.k8s.io](https://prow.k8s.io/)
 More information on this topic can be found [here](https://github.com/kubernetes/k8s.io/tree/main/infra/ibmcloud/terraform/k8s-power-build-cluster#tf-ibm-k8s-power-build-cluster) 

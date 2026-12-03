@@ -16,14 +16,13 @@ func writeKeyFile(t *testing.T, content string) string {
 	return p
 }
 
-func TestInitialize_NoKeyFileIsNoop(t *testing.T) {
+func TestInitialize_NoKeyFileLeavesApikeyEmpty(t *testing.T) {
 	p := &Provider{}
-	p.Apikey = "from-flag"
 	if err := p.Initialize(); err != nil {
 		t.Fatalf("Initialize() error = %v", err)
 	}
-	if p.Apikey != "from-flag" {
-		t.Errorf("Apikey = %q, want unchanged", p.Apikey)
+	if p.Apikey != "" {
+		t.Errorf("Apikey = %q, want empty", p.Apikey)
 	}
 }
 
@@ -37,12 +36,24 @@ func TestInitialize_LoadsAndTrimsKeyFile(t *testing.T) {
 	}
 }
 
-func TestInitialize_KeyFileAndFlagAreMutuallyExclusive(t *testing.T) {
-	p := &Provider{APIKeyFile: writeKeyFile(t, "file-key")}
-	p.Apikey = "from-flag"
-	err := p.Initialize()
-	if err == nil || !strings.Contains(err.Error(), "vpc-api-key") {
-		t.Fatalf("Initialize() = %v, want mutual exclusion error naming the vpc flags", err)
+func TestInitialize_CanBeCalledMultipleTimesToReloadKeyFile(t *testing.T) {
+	keyPath := writeKeyFile(t, "first-key")
+	p := &Provider{APIKeyFile: keyPath}
+	if err := p.Initialize(); err != nil {
+		t.Fatalf("first Initialize() error = %v", err)
+	}
+	if p.Apikey != "first-key" {
+		t.Fatalf("first Apikey = %q, want %q", p.Apikey, "first-key")
+	}
+
+	if err := os.WriteFile(keyPath, []byte("second-key"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := p.Initialize(); err != nil {
+		t.Fatalf("second Initialize() error = %v", err)
+	}
+	if p.Apikey != "second-key" {
+		t.Errorf("second Apikey = %q, want %q", p.Apikey, "second-key")
 	}
 }
 
