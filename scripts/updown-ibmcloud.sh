@@ -27,6 +27,7 @@ K8S_BUILD_VERSION=$(curl -s https://storage.googleapis.com/k8s-release-dev/ci/la
 
 # Run kubetest2 tf
 kubetest2 tf \
+  --powervs-api-key-file /etc/ibmcloud-api-key/key \
   --powervs-image-name CentOS-Stream-10 \
   --powervs-ssh-key k8s-prow-sshkey \
   --ssh-private-key /etc/secret-volume/ssh-privatekey \
