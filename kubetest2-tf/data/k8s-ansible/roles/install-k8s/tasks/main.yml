@@ -107,7 +107,6 @@
   command: >
       {{ kubernetes_cp_join_command }}
       {% if ignore_preflight_errors != '' %} --ignore-preflight-errors={{ ignore_preflight_errors }}{% endif %}
-  no_log: true
   when: inventory_hostname != groups['masters'][0] and node_type == "master"
 
 - name: Create a directory ${HOME}/.kube if it does not exist
@@ -148,7 +147,6 @@
   command: >
     {{ hostvars[groups['masters'][0]].kubernetes_join_command_result.stdout }}
     {% if ignore_preflight_errors != '' %} --ignore-preflight-errors={{ ignore_preflight_errors }}{% endif %}
-  no_log: true
   when: node_type == "worker"
 
 - name: Delete bootstrap tokens now that all nodes have joined
