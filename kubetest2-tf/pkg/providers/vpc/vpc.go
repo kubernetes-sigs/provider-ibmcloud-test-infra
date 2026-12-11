@@ -29,7 +29,7 @@ type Provider struct {
 
 // Initialize loads the API key from APIKeyFile when set.
 func (p *Provider) Initialize() error {
-	key, err := providers.ResolveSecretFromFile(p.Apikey, p.APIKeyFile, "vpc-api-key", "vpc-api-key-file")
+	key, err := providers.ResolveSecretFromFile(p.APIKeyFile, "vpc-api-key-file")
 	if err != nil {
 		return err
 	}
@@ -43,9 +43,6 @@ func (p *Provider) BindFlags(flags *pflag.FlagSet) {
 	)
 	flags.StringVar(
 		&p.SubnetName, "vpc-subnet", "", "IBM Cloud VPC subnet",
-	)
-	flags.StringVar(
-		&p.Apikey, "vpc-api-key", "", "IBM Cloud API Key used for accessing the APIs. Alternatively use --vpc-api-key-file",
 	)
 	flags.StringVar(
 		&p.APIKeyFile, "vpc-api-key-file", "", "Path to a file containing the IBM Cloud API Key (e.g. a mounted Kubernetes secret)",
