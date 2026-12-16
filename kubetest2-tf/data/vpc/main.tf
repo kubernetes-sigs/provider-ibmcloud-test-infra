@@ -3,7 +3,30 @@ data "ibm_is_image" "node_image" {
 }
 
 data "ibm_is_ssh_key" "ssh_key" {
-  name = var.vpc_ssh_key
+  count = var.vpc_ephemeral_ssh ? 0 : 1
+  name  = var.vpc_ssh_key
+}
+
+# Only the companion public key is registered. Terraform owns its lifetime.
+resource "ibm_is_ssh_key" "job" {
+  count          = var.vpc_ephemeral_ssh ? 1 : 0
+  name           = "ci-job-${substr(sha256(local.job_public_key), 0, 24)}"
+  public_key     = local.job_public_key
+  type           = "ed25519"
+  resource_group = var.vpc_resource_group
+
+  lifecycle {
+    precondition {
+      condition     = var.vpc_ssh_key == "" && var.vpc_resource_group != "" && can(regex("^ssh-ed25519 [A-Za-z0-9+/=]+( [^\n]*)?$", local.job_public_key))
+      error_message = "A temporary SSH registration requires a test resource group and an Ed25519 public key."
+    }
+  }
+}
+
+locals {
+  job_public_key = var.vpc_ephemeral_ssh ? nonsensitive(trimspace(file("${var.ssh_private_key}.pub"))) : ""
+  ssh_key_id     = var.vpc_ephemeral_ssh ? ibm_is_ssh_key.job[0].id : data.ibm_is_ssh_key.ssh_key[0].id
+  ssh_public_key = var.vpc_ephemeral_ssh ? local.job_public_key : data.ibm_is_ssh_key.ssh_key[0].public_key
 }
 
 module "vpc" {
@@ -27,7 +50,7 @@ resource "ibm_is_instance_template" "node_template" {
   vpc            = local.vpc_id
   zone           = var.vpc_zone
   resource_group = var.vpc_resource_group
-  keys           = [data.ibm_is_ssh_key.ssh_key.id]
+  keys           = [local.ssh_key_id]
 
   primary_network_interface {
     subnet          = local.subnet_id
@@ -43,7 +66,7 @@ users:
     sudo: ALL=(ALL) NOPASSWD:ALL
     groups: [sudo]
     ssh_authorized_keys:
-      - ${data.ibm_is_ssh_key.ssh_key.public_key}
+      - ${local.ssh_public_key}
 runcmd:
   - |
     # Ensure k8s-admin SSH dir has correct permissions
@@ -75,7 +98,7 @@ module "workers" {
 
 resource "null_resource" "wait-for-master-completes" {
   depends_on = [module.master]
-  
+
   # First wait for cloud-init to complete using root user (still available during boot)
   provisioner "local-exec" {
     command = <<-EOT
@@ -106,7 +129,7 @@ resource "null_resource" "wait-for-master-completes" {
       fi
     EOT
   }
-  
+
   # Then verify k8s-admin user is accessible
   connection {
     type        = "ssh"
@@ -125,7 +148,7 @@ resource "null_resource" "wait-for-master-completes" {
 resource "null_resource" "wait-for-workers-completes" {
   count      = var.workers_count
   depends_on = [module.workers]
-  
+
   # First wait for cloud-init to complete using root user (still available during boot)
   provisioner "local-exec" {
     command = <<-EOT
@@ -160,7 +183,7 @@ resource "null_resource" "wait-for-workers-completes" {
       fi
     EOT
   }
-  
+
   # Then verify k8s-admin user is accessible
   connection {
     type        = "ssh"

@@ -7,6 +7,7 @@ type TFVars struct {
 	SubnetName    string `json:"vpc_subnet_name"`
 	Apikey        string `json:"vpc_api_key,omitempty"`
 	SSHKey        string `json:"vpc_ssh_key"`
+	EphemeralSSH  bool   `json:"vpc_ephemeral_ssh"`
 	Region        string `json:"vpc_region"`
 	Zone          string `json:"vpc_zone"`
 	ResourceGroup string `json:"vpc_resource_group"`
