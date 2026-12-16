@@ -1,5 +1,5 @@
 output "vpc_id" { value = local.vpc_id }
-output "ssh_key_id" { value = data.ibm_is_ssh_key.ssh_key.id }
+output "ssh_key_id" { value = local.ssh_key_id }
 output "subnet_id" { value = local.subnet_id }
 output "security_group_id" { value = local.security_group_id }
 output "region" { value = var.vpc_region }

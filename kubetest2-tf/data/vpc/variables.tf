@@ -9,6 +9,12 @@ variable "vpc_resource_group" {
 
 variable "vpc_ssh_key" {}
 
+variable "vpc_ephemeral_ssh" {
+  description = "Register the job public key in the VPC resource group until teardown"
+  type        = bool
+  default     = false
+}
+
 variable "vpc_name" {
   type        = string
   description = "Specify VPC name. If none is provided, it will create a new VPC named {cluster_name}-vpc"

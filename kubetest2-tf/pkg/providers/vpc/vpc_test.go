@@ -1,10 +1,13 @@
 package vpc
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/spf13/pflag"
 )
 
 func writeKeyFile(t *testing.T, content string) string {
@@ -72,5 +75,53 @@ func TestDumpConfig_OmitsKeyFilePath(t *testing.T) {
 	}
 	if strings.Contains(string(b), "/etc/some/path") {
 		t.Errorf("tfvars file contains key file path: %s", b)
+	}
+}
+
+func TestVPCSSHFlags(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		args          []string
+		wantKey       string
+		wantEphemeral bool
+		wantConflict  bool
+	}{
+		{name: "existing key", args: []string{"--vpc-ssh-key=existing"}, wantKey: "existing"},
+		{name: "per-run key", args: []string{"--vpc-ephemeral-ssh"}, wantEphemeral: true},
+		{name: "conflicting flags", args: []string{"--vpc-ephemeral-ssh", "--vpc-ssh-key=existing"}, wantConflict: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := &Provider{}
+			flags := pflag.NewFlagSet("vpc", pflag.ContinueOnError)
+			p.BindFlags(flags)
+			if err := flags.Parse(tc.args); err != nil {
+				t.Fatal(err)
+			}
+			err := p.Initialize()
+			if tc.wantConflict {
+				if err == nil || !strings.Contains(err.Error(), "mutually exclusive") {
+					t.Fatalf("Initialize() = %v, want conflicting flags error", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			dir := t.TempDir()
+			if err := p.DumpConfig(dir); err != nil {
+				t.Fatal(err)
+			}
+			data, err := os.ReadFile(filepath.Join(dir, Name+".auto.tfvars.json"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got map[string]any
+			if err := json.Unmarshal(data, &got); err != nil {
+				t.Fatal(err)
+			}
+			if got["vpc_ephemeral_ssh"] != tc.wantEphemeral || got["vpc_ssh_key"] != tc.wantKey {
+				t.Error("unexpected SSH mode in Terraform inputs")
+			}
+		})
 	}
 }
