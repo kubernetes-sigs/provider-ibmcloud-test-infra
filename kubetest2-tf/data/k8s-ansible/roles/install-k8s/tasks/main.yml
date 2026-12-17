@@ -28,12 +28,10 @@
         - conntrack
         - socat
         - iproute2
-        - iptables
       RedHat:
         - conntrack-tools
         - socat
         - iproute-tc
-        - iptables
   register: install_packages_result
   retries: 3
   delay: 15
