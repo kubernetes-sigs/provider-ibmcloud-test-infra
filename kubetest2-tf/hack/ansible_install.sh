@@ -36,7 +36,15 @@ install_ansible() {
 
     case "$OS" in
         ubuntu|debian)
-            ##Install ansible required to bring up k8s cluster on infra
+            # Use packaged dependencies on s390x to avoid building cryptography in CI.
+            if [[ "$(uname -m)" == s390x ]]; then
+                (
+                    umask 022
+                    apt-get update
+                    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ansible
+                )
+                return
+            fi
             apt-get update && \
                 apt-get install -y --no-install-recommends libssl-dev python3-dev && \
                 pip install --break-system-packages ansible

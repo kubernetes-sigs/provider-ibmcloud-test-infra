@@ -29,6 +29,9 @@ type Provider struct {
 
 // Initialize loads the API key from APIKeyFile when set.
 func (p *Provider) Initialize() error {
+	if p.EphemeralSSH && p.SSHKey != "" {
+		return fmt.Errorf("--vpc-ephemeral-ssh and --vpc-ssh-key are mutually exclusive")
+	}
 	key, err := providers.ResolveSecretFromFile(p.Apikey, p.APIKeyFile, "vpc-api-key", "vpc-api-key-file")
 	if err != nil {
 		return err
@@ -50,6 +53,7 @@ func (p *Provider) BindFlags(flags *pflag.FlagSet) {
 	flags.StringVar(
 		&p.APIKeyFile, "vpc-api-key-file", "", "Path to a file containing the IBM Cloud API Key (e.g. a mounted Kubernetes secret)",
 	)
+	flags.BoolVar(&p.EphemeralSSH, "vpc-ephemeral-ssh", false, "Register the job's companion .pub file in the test resource group until teardown")
 	flags.StringVar(
 		&p.SSHKey, "vpc-ssh-key", "", "VPC SSH Key to authenticate VSIs",
 	)
