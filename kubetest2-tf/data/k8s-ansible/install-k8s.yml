@@ -1,4 +1,5 @@
 - name: Prepare nodes with OS/Package updates
+  any_errors_fatal: true
   hosts:
     - masters
     - workers
@@ -7,6 +8,7 @@
       when: ansible_host | default('') not in ['127.0.0.1', 'localhost']
 
 - name: Install Runtime and Kubernetes
+  any_errors_fatal: true
   hosts:
     - masters
     - workers
@@ -16,12 +18,14 @@
     - install-k8s
 
 - name: Install networking - calico
+  any_errors_fatal: true
   hosts: masters
   roles:
     - role: install-calico
       when: cni_provider == "calico"
 
 - name: Install networking - flannel
+  any_errors_fatal: true
   hosts:
     - masters
     - workers

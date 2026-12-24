@@ -1,4 +1,5 @@
 - name: Install Runtime and Kubernetes
+  any_errors_fatal: true
   hosts:
     - masters
     - workers
@@ -9,11 +10,13 @@
     - install-k8s
 
 - name: Install networking - calico
+  any_errors_fatal: true
   hosts: masters
   roles:
     - install-calico
 
 - name: Install nfs server & client
+  any_errors_fatal: true
   hosts: masters
   roles:
     - install-nfs

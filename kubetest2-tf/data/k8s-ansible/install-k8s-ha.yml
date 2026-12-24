@@ -1,4 +1,5 @@
 - name: Setup Networking on the control-plane, compute and bastion nodes.
+  any_errors_fatal: true
   hosts:
     - masters
     - workers
@@ -7,6 +8,7 @@
     - setup-networking
 
 - name: Prepare nodes with OS/Package updates
+  any_errors_fatal: true
   hosts:
     - masters
     - workers
@@ -14,6 +16,7 @@
     - role: update-pkgs
 
 - name: Install Runtime and Kubernetes
+  any_errors_fatal: true
   hosts:
     - masters
     - workers
@@ -23,6 +26,7 @@
     - install-k8s
 
 - name: Set desired SMT levels on nodes
+  any_errors_fatal: true
   hosts:
     - workers
   roles:
@@ -30,6 +34,7 @@
       when: ansible_facts['architecture'] == 'ppc64le'
 
 - name: Install networking - calico
+  any_errors_fatal: true
   hosts: masters
   roles:
     - install-calico

@@ -3,6 +3,7 @@ ansible_connection: ssh
 ansible_user: root
 ansible_ssh_extra_args: '-o StrictHostKeyChecking=no'
 ansible_ssh_private_key_file: "{{ ssh_private_key }}"
+ansible_ssh_pipelining: true
 
 ssh_private_key: "~/.ssh/id_rsa"
 
