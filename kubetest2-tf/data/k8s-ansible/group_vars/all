@@ -21,13 +21,13 @@ kubeconfig_path: kubeconfig
 
 ##### Runtime Configurations #####
 # cri-tools version
-critools_version: 1.37.0
-runc_version: 1.5.2
+critools_version: 1.38.0
+runc_version: 1.6.1
 # valid runtimes: containerd [default], crio.
 runtime: containerd
 container_runtime_test_handler: false
-containerd_version: 2.4.2
-crio_version: 1.37.2
+containerd_version: 2.4.3
+crio_version: 1.37.5
 pause_container_image: registry.k8s.io/pause:3.10.1
 
 cgroup_driver: systemd
@@ -75,7 +75,7 @@ bucket: ppc64le-ci-builds
 cni_provider: calico
 
 ##### Calico Configurations #####
-calico_version: v3.32.3
+calico_version: v3.33.1
 # The available methods of installation for Calico can be either using the tigera operator, or using the manifest.
 # Choose between "operator" or "manifest" (default) for the desired installation method.
 calico_installation_type: manifest
@@ -84,13 +84,13 @@ calico_installation_type: manifest
 prepull_images: []
 
 ##### ETCD version #####
-etcd_version: v3.7.1
+etcd_version: v3.7.5
 
 ##### Flannel configurations #####
-flannel_version: v0.28.9
+flannel_version: v0.29.0
 
 ##### Bridge CNI Configurations #####
-cni_plugins_version: v1.9.1
+cni_plugins_version: v1.10.0
 cni_plugins_url: https://github.com/containernetworking/plugins/releases/download
 cni_plugins_tarball: "cni-plugins-linux-{{ ansible_facts['architecture'] }}-{{ cni_plugins_version }}.tgz"
 
